@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>键数打字 · 拼音打字练习与成绩统计</title>
+<meta name="description" content="在线拼音打字练习：汉字带拼音提示，自己上传任意文本（粘贴、Word、TXT、PDF、图片识别），练习成绩自动统计。" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="page-shell">
+  <header class="topbar">
+    <div class="glassbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">键</span>
+        <span>
+          <h1>键数打字</h1>
+          <small>拼音练习 · 成绩统计</small>
+        </span>
+      </a>
+      <nav class="nav" data-nav></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-card">
+        <h2>带拼音的打字练习，成绩自动统计</h2>
+        <p>汉字上方显示拼音，直接敲字母就能练，不需要在输入法里选词。内置文章库，也可以把自己的文本贴进来或上传 Word、TXT、PDF、图片（自动识别文字），练完自动记录速度、准确率和易错字。</p>
+        <div class="entry-grid">
+          <a class="entry-card" href="practice.html">
+            <em>马上练</em>
+            <b>开始练习</b>
+            <span>从文章库挑一篇，或直接练上次那篇。</span>
+          </a>
+          <a class="entry-card" href="upload.html">
+            <em>自己出题</em>
+            <b>上传文本</b>
+            <span>粘贴文字，或上传 docx / txt / pdf / jpg / png。</span>
+          </a>
+          <a class="entry-card" href="stats.html">
+            <em>看数据</em>
+            <b>成绩统计</b>
+            <span>速度趋势、每日练习量、易错字排行。</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel section-gap">
+      <div class="panel-head">
+        <div>
+          <h2>文章库</h2>
+          <p id="lib-count" class="muted">共 0 篇</p>
+        </div>
+        <div class="trainer-bar">
+          <button class="btn btn-sm" id="tab-all" type="button">全部</button>
+          <button class="btn btn-sm" id="tab-fav" type="button">我的收藏</button>
+          <button class="btn btn-sm" id="tab-mine" type="button">我的上传</button>
+          <a class="btn btn-sm btn-primary" href="upload.html">+ 上传文本</a>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input class="input" id="q" type="search" placeholder="搜索标题或正文…" />
+        <select class="select" id="cat" aria-label="分类"></select>
+        <select class="select" id="lang" aria-label="语言">
+          <option value="">全部语言</option>
+          <option value="中文">中文</option>
+          <option value="中英">中英</option>
+          <option value="英文">英文</option>
+        </select>
+        <select class="select" id="sort" aria-label="排序">
+          <option value="new">最新</option>
+          <option value="hot">练得最多</option>
+          <option value="best">最佳速度</option>
+          <option value="len">字数</option>
+        </select>
+      </div>
+
+      <div class="article-list" id="list"></div>
+      <div class="pager" id="pager"></div>
+    </section>
+  </main>
+
+  <p class="footer">纯静态站点 · 数据保存在本机浏览器 · <a href="upload.html">上传自己的文本</a></p>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/library.js"></script>
+</body>
+</html>

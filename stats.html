@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>成绩统计 · 键数打字</title>
+<meta name="description" content="打字练习成绩统计：速度趋势、每日练习量、易错字排行、历史记录导出。" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="page-shell">
+  <header class="topbar">
+    <div class="glassbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">键</span>
+        <span>
+          <h1>键数打字</h1>
+          <small>拼音练习 · 成绩统计</small>
+        </span>
+      </a>
+      <nav class="nav" data-nav></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>总览</h2>
+          <p>口径：速度 = 完成字数 ÷ 用时（字/分）；准确率 = 正确击键 ÷ 总击键</p>
+        </div>
+        <div class="trainer-bar">
+          <button class="btn btn-sm" id="btn-export" type="button">导出备份</button>
+          <label class="btn btn-sm" style="cursor:pointer">
+            导入备份 <input type="file" id="file-import" hidden accept=".json,application/json" />
+          </label>
+          <button class="btn btn-sm btn-danger" id="btn-clear" type="button">清空记录</button>
+        </div>
+      </div>
+      <div class="stat-cards" id="cards"></div>
+    </section>
+
+    <section class="charts-grid section-gap">
+      <div class="panel">
+        <div class="panel-head"><div><h2>速度趋势</h2><p>最近 30 次练习</p></div></div>
+        <div class="chart-box" id="chart-speed"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>每日练习量</h2><p>最近 14 天（字数）</p></div></div>
+        <div class="chart-box" id="chart-daily"></div>
+      </div>
+    </section>
+
+    <section class="charts-grid section-gap">
+      <div class="panel">
+        <div class="panel-head"><div><h2>历史记录</h2><p id="rec-count" class="muted"></p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>时间</th><th>文章</th><th>速度</th><th>准确率</th><th>字数</th><th>用时</th><th>错误</th><th></th></tr>
+            </thead>
+            <tbody id="rec-body"></tbody>
+          </table>
+        </div>
+        <div class="pager" id="rec-pager"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>易错字排行</h2><p>累计出错次数</p></div></div>
+        <div class="err-rank" id="err-rank"></div>
+      </div>
+    </section>
+  </main>
+
+  <p class="footer">数据保存在本机浏览器 · 换电脑前记得导出备份</p>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/stats.js"></script>
+</body>
+</html>

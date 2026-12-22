@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>上传文本 · 键数打字</title>
+<meta name="description" content="粘贴文字或上传 Word、TXT、PDF、图片，自动提取文字生成打字练习文章。" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="page-shell">
+  <header class="topbar">
+    <div class="glassbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">键</span>
+        <span>
+          <h1>键数打字</h1>
+          <small>拼音练习 · 成绩统计</small>
+        </span>
+      </a>
+      <nav class="nav" data-nav></nav>
+    </div>
+  </header>
+
+  <main class="upload-grid">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>① 提供文本</h2>
+          <p>粘贴文字，或上传文件自动提取</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="paste">粘贴文本</label>
+        <textarea class="textarea" id="paste" placeholder="把要练的文字贴到这里…"></textarea>
+      </div>
+
+      <div class="field">
+        <label>上传文件（可多选）</label>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button">
+          <b>点击选择文件，或把文件拖到这里</b>
+          <span>支持 .docx · .txt · .md · .pdf · .jpg · .png（图片和扫描版 PDF 会做文字识别）</span>
+          <input type="file" id="file" hidden multiple
+                 accept=".txt,.md,.csv,.docx,.pdf,.jpg,.jpeg,.png,.webp,.bmp,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*" />
+        </div>
+        <div class="load-bar" id="load-bar"><i id="load-fill"></i></div>
+        <div class="parse-status" id="status"></div>
+      </div>
+
+      <p class="muted" style="font-size:.78rem;line-height:1.7;margin:0">
+        说明：识别在本机浏览器里完成，文件不会上传到任何服务器。老版 .doc 请先另存为 .docx；图片识别首次需要加载语言包（约 5MB），请耐心等进度条走完。
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>② 确认并保存</h2>
+          <p>右侧内容可以继续手工修改</p>
+        </div>
+        <span class="tag" id="char-count">0 字</span>
+      </div>
+
+      <div class="field">
+        <label for="title">标题</label>
+        <input class="input" id="title" type="text" maxlength="80" placeholder="例如：岳阳楼记（节选）" />
+      </div>
+
+      <div class="field">
+        <label for="category">分类</label>
+        <input class="input" id="category" type="text" maxlength="24" list="cat-list" placeholder="例如：我的上传 / 古文 / 英文" value="我的上传" />
+        <datalist id="cat-list">
+          <option value="我的上传"></option>
+          <option value="古文"></option>
+          <option value="古诗"></option>
+          <option value="现代散文"></option>
+          <option value="英文"></option>
+          <option value="中英"></option>
+          <option value="拼音练习"></option>
+        </datalist>
+      </div>
+
+      <div class="field">
+        <label for="final">练习内容</label>
+        <textarea class="textarea" id="final" placeholder="提取或粘贴的文字会出现在这里，可直接编辑…"></textarea>
+      </div>
+
+      <div class="trainer-bar">
+        <button class="btn btn-primary" id="btn-save-practice" type="button">保存并立即练习</button>
+        <button class="btn" id="btn-save" type="button">只保存到文章库</button>
+        <button class="btn" id="btn-temp" type="button">不保存，直接练</button>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" id="btn-clear" type="button">清空</button>
+      </div>
+    </section>
+  </main>
+
+  <p class="footer">识别全部在本地完成 · 文本保存在本机浏览器</p>
+</div>
+
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/parse.js"></script>
+<script src="assets/js/upload.js"></script>
+</body>
+</html>

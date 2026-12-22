@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>打字练习</title>
+<meta name="description" content="拼音打字练习：汉字上方显示拼音，按字母输入，实时统计速度与准确率。" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="page-shell">
+  <header class="topbar">
+    <div class="glassbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">键</span>
+        <span>
+          <h1>键数打字</h1>
+          <small>拼音练习 · 成绩统计</small>
+        </span>
+      </a>
+      <nav class="nav" data-nav></nav>
+    </div>
+  </header>
+
+  <main class="trainer">
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="article-title">加载中…</h2>
+          <p id="article-meta" class="muted"></p>
+        </div>
+        <div class="trainer-bar">
+          <select id="set-font" class="select" style="width:auto" aria-label="字号">
+            <option value="sm">小字</option>
+            <option value="md">中字</option>
+            <option value="lg">大字</option>
+          </select>
+          <label class="btn btn-sm" style="cursor:pointer">
+            <input type="checkbox" id="set-pinyin" checked /> 拼音
+          </label>
+          <label class="btn btn-sm" style="cursor:pointer">
+            <input type="checkbox" id="set-keyboard" checked /> 键盘
+          </label>
+          <button class="btn btn-sm" id="btn-pause" type="button">暂停</button>
+          <button class="btn btn-sm" id="btn-restart" type="button">重来</button>
+          <a class="btn btn-sm" href="index.html">换一篇</a>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="hud-item"><span>速度</span><b id="hud-speed">0</b><small>字/分</small></div>
+        <div class="hud-item"><span>准确率</span><b id="hud-acc">100</b><small>%</small></div>
+        <div class="hud-item"><span>用时</span><b id="hud-time">0:00</b></div>
+        <div class="hud-item"><span>进度</span><b id="hud-progress">0 / 0</b></div>
+        <div class="hud-item"><span>错误</span><b id="hud-errors">0</b><small>次</small></div>
+      </div>
+      <div class="progress-track" style="margin-top:12px"><div class="progress-bar" id="progress-bar"></div></div>
+    </section>
+
+    <section class="prompt-wrap" id="prompt-wrap">
+      <div class="prompt-grid" id="prompt-grid"></div>
+      <div class="trainer-overlay" id="overlay">
+        <div>
+          <b id="overlay-title">点击这里或按任意键开始</b>
+          <span id="overlay-tip">按 Esc 暂停 · 汉字打拼音字母（不敲声调，ü 用 v）· 中文标点打对应英文标点</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>键位提示</h2>
+          <p>高亮的是下一个要按的键。汉字只需敲拼音字母，不用选候选词。</p>
+        </div>
+      </div>
+      <div class="keyboard" id="keyboard"></div>
+    </section>
+  </main>
+
+  <p class="footer">数据保存在本机浏览器（localStorage），可在「成绩统计」页导出备份。</p>
+</div>
+
+<div class="modal" id="result-modal">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <div>
+        <h3 id="res-title">练习完成</h3>
+        <p>成绩已计入统计</p>
+      </div>
+      <button class="modal-close" id="res-close" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="result-grid">
+      <div class="result-item"><span>速度</span><b id="res-speed">0</b><small>字/分</small></div>
+      <div class="result-item"><span>准确率</span><b id="res-acc">0</b><small>%</small></div>
+      <div class="result-item"><span>用时</span><b id="res-time">—</b></div>
+      <div class="result-item"><span>字数</span><b id="res-chars">0</b></div>
+      <div class="result-item"><span>错误</span><b id="res-errors">0</b><small>次</small></div>
+    </div>
+    <div id="res-err-box">
+      <p class="muted" style="margin:0;font-size:.8rem">易错字</p>
+      <div class="err-chips" id="res-err-chips"></div>
+    </div>
+    <div class="trainer-bar" style="margin-top:18px">
+      <button class="btn btn-primary" id="btn-again" type="button">再练一遍</button>
+      <a class="btn" href="stats.html">看成绩统计</a>
+      <a class="btn" href="index.html">回文章库</a>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/pinyin-pro.min.js"></script>
+<script src="assets/js/seed.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/practice.js"></script>
+</body>
+</html>
