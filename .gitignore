@@ -1,0 +1,7 @@
+smoke.js
+test-engine.js
+test-ocr.js
+live-test.js
+ocr-exp.js
+test-fixtures/
+node_modules/

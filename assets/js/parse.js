@@ -116,7 +116,9 @@
     var out = [];
     for (var q = 1; q <= total; q++) {
       var pg = await pdf.getPage(q);
-      var viewport = pg.getViewport({ scale: 2 });
+      var base = pg.getViewport({ scale: 1 });
+      var scale = Math.max(1, Math.min(4, 2700 / base.width));
+      var viewport = pg.getViewport({ scale: scale });
       var canvas = document.createElement('canvas');
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
@@ -151,26 +153,25 @@
     return ocrWorker;
   }
 
-  /** 预处理：放大 + 灰度 + 提对比度，提升中文识别率 */
+  /** 预处理：放大到约 2700px 宽 + 灰度（实测比加对比度识别更准） */
   function preprocess(source) {
     var w = source.naturalWidth || source.width;
     var h = source.naturalHeight || source.height;
     if (!w || !h) return source;
-    var scale = w < 1200 ? Math.min(3, 1600 / w) : 1;
+    var scale = Math.max(1, Math.min(3, 2700 / w));
     var canvas = document.createElement('canvas');
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
     var ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
     try {
       var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
       var d = img.data;
       for (var i = 0; i < d.length; i += 4) {
         var g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        g = (g - 128) * 1.35 + 128;           // 对比度
-        g = g < 0 ? 0 : (g > 255 ? 255 : g);
         d[i] = d[i + 1] = d[i + 2] = g;
       }
       ctx.putImageData(img, 0, 0);
