@@ -142,15 +142,53 @@
     for (var i = 0; i < state.cells.length; i++) paintCell(i);
   }
 
+  // ---------- 自动翻页滚动 ----------
+  var autoScroll = { raf: 0, target: 0 };
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function stopAutoScroll() {
+    if (autoScroll.raf) {
+      cancelAnimationFrame(autoScroll.raf);
+      autoScroll.raf = 0;
+    }
+  }
+
+  function scrollWrapTo(wrap, target) {
+    var max = Math.max(0, wrap.scrollHeight - wrap.clientHeight);
+    target = Math.max(0, Math.min(max, target));
+    if (reduceMotion) { wrap.scrollTop = target; return; }
+    autoScroll.target = target;
+    if (autoScroll.raf) return; // 已有缓动，只更新目标，避免连击重置
+    var step = function () {
+      var cur = wrap.scrollTop;
+      var diff = autoScroll.target - cur;
+      if (Math.abs(diff) < 0.6) {
+        wrap.scrollTop = autoScroll.target;
+        autoScroll.raf = 0;
+        return;
+      }
+      wrap.scrollTop = cur + diff * 0.18;
+      autoScroll.raf = requestAnimationFrame(step);
+    };
+    autoScroll.raf = requestAnimationFrame(step);
+  }
+
   function scrollToCurrent() {
     var el = state.cellEls[state.matcher.idx];
     if (!el) return;
     var wrap = document.getElementById('prompt-wrap');
-    var top = el.offsetTop - wrap.offsetTop;
-    var h = el.offsetHeight;
-    if (top < wrap.scrollTop + 24 || top + h > wrap.scrollTop + wrap.clientHeight - 40) {
-      wrap.scrollTop = Math.max(0, top - wrap.clientHeight / 2 + h);
-    }
+    var wr = wrap.getBoundingClientRect();
+    var er = el.getBoundingClientRect();
+    var viewH = wrap.clientHeight;
+    if (!viewH) return;
+    var lineH = el.offsetHeight || 56;
+    var margin = Math.min(120, Math.max(48, lineH + 20)); // 底部安全区约一行高
+    var below = er.bottom > wr.bottom - margin;           // 当前字压到底部安全区，往下翻
+    var above = er.bottom < wr.top;                        // 当前字滚出视野上方，拉回来
+    if (!below && !above) return;
+    var contentTop = wrap.scrollTop + (er.top - wr.top) - wrap.clientTop;
+    scrollWrapTo(wrap, contentTop - viewH * 0.3);          // 当前行落到视口上方约 1/3 处
   }
 
   // ---------- 键盘提示 ----------
@@ -347,6 +385,7 @@
 
   function restart() {
     clearInterval(state.timer);
+    stopAutoScroll();
     state.matcher.reset();
     state.running = false;
     state.finished = false;
@@ -389,7 +428,12 @@
     restart();
 
     document.addEventListener('keydown', onKeyDown);
+    var wrap = document.getElementById('prompt-wrap');
     document.getElementById('overlay').addEventListener('click', start);
+    // 用户手动滚动时立即停掉自动缓动，避免抢滚动条
+    ['wheel', 'touchstart', 'mousedown'].forEach(function (evt) {
+      wrap.addEventListener(evt, stopAutoScroll, { passive: true });
+    });
     document.getElementById('btn-restart').addEventListener('click', restart);
     document.getElementById('btn-again').addEventListener('click', restart);
     document.getElementById('btn-pause').addEventListener('click', function () {
