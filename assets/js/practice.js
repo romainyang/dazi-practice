@@ -14,8 +14,13 @@
     [' ']
   ];
 
+  // 每段约 700 字（约 2KB，5~6 屏），长文分段载入，避免一次性渲染整篇卡死
+  var CHUNK_SIZE = 700;
+
   var state = {
     article: null,
+    chunks: [],
+    chunkIndex: 0,
     cells: [],
     matcher: null,
     cellEls: [],
@@ -28,7 +33,8 @@
     keystrokes: 0,
     errors: 0,
     errorChars: {},
-    needCount: 0,
+    totalNeed: 0,
+    pageNeed: 0,
     doneCount: 0
   };
 
@@ -234,9 +240,9 @@
     document.getElementById('hud-acc').textContent = accuracy().toFixed(1);
     document.getElementById('hud-time').textContent =
       Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-    document.getElementById('hud-progress').textContent = state.doneCount + ' / ' + state.needCount;
+    document.getElementById('hud-progress').textContent = state.doneCount + ' / ' + state.totalNeed;
     document.getElementById('hud-errors').textContent = state.errors;
-    var pct = state.needCount ? (state.doneCount / state.needCount * 100) : 0;
+    var pct = state.totalNeed ? Math.min(100, state.doneCount / state.totalNeed * 100) : 0;
     document.getElementById('progress-bar').style.width = pct.toFixed(2) + '%';
   }
 
@@ -320,13 +326,16 @@
     highlightKey(state.matcher.nextKey());
     paintHud();
 
-    if (state.matcher.done) finish();
-  }
-
-  function countDone() {
-    var n = 0;
-    for (var i = 0; i < state.cells.length; i++) if (state.cells[i].result) n++;
-    return n;
+    if (state.matcher.done) {
+      if (state.chunkIndex < state.chunks.length - 1) {
+        // 当前段打完：自动载入下一段，计时和统计不中断
+        var next = state.chunkIndex + 1;
+        loadChunk(next);
+        UI.toast('已载入第 ' + (next + 1) + ' / ' + state.chunks.length + ' 段');
+      } else {
+        finish();
+      }
+    }
   }
 
   // ---------- 结算 ----------
@@ -335,7 +344,6 @@
     state.finished = true;
     clearInterval(state.timer);
     state.elapsedMs = performance.now() - state.startAt;
-    state.doneCount = countDone();
     paintHud();
 
     var rec = {
@@ -344,7 +352,7 @@
       category: state.article.category || '',
       mode: 'pinyin',
       chars: state.doneCount,
-      totalChars: state.needCount,
+      totalChars: state.doneCount,
       durationMs: Math.round(state.elapsedMs),
       speed: Math.round(speed() * 10) / 10,
       accuracy: Math.round(accuracy() * 10) / 10,
@@ -383,10 +391,33 @@
     document.getElementById('result-modal').classList.add('is-open');
   }
 
+  function updateMeta() {
+    var a = state.article;
+    var meta = (a.category || '未分类') + ' · ' + Store.countChars(a.text) + ' 字 · ' + Store.detectLang(a.text);
+    if (state.chunks.length > 1) {
+      meta += ' · 第 ' + (state.chunkIndex + 1) + ' / ' + state.chunks.length + ' 段';
+    }
+    document.getElementById('article-meta').textContent = meta;
+  }
+
+  // 载入第 index 段：只构建并渲染这一段，长文不再整篇生成 DOM
+  function loadChunk(index) {
+    stopAutoScroll();
+    state.chunkIndex = index;
+    state.cells = Engine.buildCells(state.chunks[index]);
+    state.matcher = new Engine.Matcher(state.cells);
+    state.pageNeed = state.cells.filter(function (c) { return c.need; }).length;
+    render();
+    paintAll();
+    paintHud();
+    highlightKey(state.matcher.nextKey());
+    document.getElementById('prompt-wrap').scrollTop = 0;
+    updateMeta();
+  }
+
   function restart() {
     clearInterval(state.timer);
     stopAutoScroll();
-    state.matcher.reset();
     state.running = false;
     state.finished = false;
     state.startAt = 0;
@@ -399,10 +430,7 @@
     document.getElementById('overlay').style.display = 'grid';
     document.getElementById('overlay-title').textContent = '点击这里或按任意键开始';
     document.getElementById('overlay-tip').textContent = '按 Esc 暂停 · 汉字打拼音字母（不敲声调，ü 用 v）· 中文标点打对应英文标点';
-    document.getElementById('prompt-wrap').scrollTop = 0;
-    paintAll();
-    paintHud();
-    highlightKey(state.matcher.nextKey());
+    loadChunk(0);
   }
 
   // ---------- 初始化 ----------
@@ -416,14 +444,10 @@
     state.article = article;
     document.title = article.title + ' · 打字练习';
     document.getElementById('article-title').textContent = article.title;
-    document.getElementById('article-meta').textContent =
-      (article.category || '未分类') + ' · ' + Store.countChars(article.text) + ' 字 · ' + Store.detectLang(article.text);
 
-    state.cells = Engine.buildCells(article.text);
-    state.matcher = new Engine.Matcher(state.cells);
-    state.needCount = state.cells.filter(function (c) { return c.need; }).length;
+    state.chunks = Engine.splitChunks(article.text, CHUNK_SIZE);
+    state.totalNeed = Engine.countNeedText(article.text);
 
-    render();
     renderKeyboard();
     restart();
 

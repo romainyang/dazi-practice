@@ -50,13 +50,82 @@
    * cell: { kind, ch, disp[], targets[], need, pinyin }
    *  kind: 'han' | 'ascii' | 'punct' | 'space' | 'break' | 'skip'
    */
-  function buildCells(text) {
-    var clean = String(text || '')
+  function normalizeText(text) {
+    return String(text || '')
       .replace(/\r\n?/g, '\n')
       .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
       .replace(/[ \t]+\n/g, '\n')
       .replace(/\n{3,}/g, '\n\n')
       .trim();
+  }
+
+  /**
+   * 长文本分段：按段落/句末/逗号边界切，每段约 size 个字（约 2KB），
+   * 避免整篇一次生成拼音和 DOM 把页面卡死。返回字符串数组。
+   */
+  function splitChunks(text, size) {
+    var clean = normalizeText(text);
+    size = size || 700;
+    var chars = Array.from(clean);
+    var total = chars.length;
+    if (!total) return [];
+    if (total <= Math.round(size * 1.4)) return [clean];
+
+    var chunks = [];
+    var start = 0;
+    while (start < total) {
+      var end = Math.min(total, start + size);
+      if (end < total) {
+        var minEnd = start + Math.floor(size * 0.5);
+        var cut = -1, i;
+        for (i = end - 1; i >= minEnd; i--) {
+          if (chars[i] === '\n') { cut = i + 1; break; }
+        }
+        if (cut < 0) {
+          for (i = end - 1; i >= minEnd; i--) {
+            if ('。！？!?；;…'.indexOf(chars[i]) !== -1) { cut = i + 1; break; }
+          }
+        }
+        if (cut < 0) {
+          for (i = end - 1; i >= minEnd; i--) {
+            if ('，,、：:'.indexOf(chars[i]) !== -1) { cut = i + 1; break; }
+          }
+        }
+        if (cut < 0) cut = end;
+        end = cut;
+      }
+      var piece = chars.slice(start, end).join('').trim();
+      if (piece) chunks.push(piece);
+      start = end;
+    }
+    return chunks;
+  }
+
+  var HAN_RE = /[\u3005\u3007\u4e00-\u9fff]/;
+
+  /** 快速统计需要输入的字符数（不生成拼音，用于长文进度显示） */
+  function countNeedText(text) {
+    var chars = Array.from(normalizeText(text));
+    var n = 0;
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (ch === '\n') continue;
+      if (/\s/.test(ch)) {
+        var p = i - 1; while (p >= 0 && /\s/.test(chars[p])) p--;
+        var q = i + 1; while (q < chars.length && /\s/.test(chars[q])) q++;
+        if (p >= 0 && q < chars.length && isAsciiAlnum(chars[p]) && isAsciiAlnum(chars[q])) n++;
+        continue;
+      }
+      if (HAN_RE.test(ch)) { n++; continue; }
+      var half = toHalfWidth(ch);
+      if (/^[\x21-\x7e]$/.test(half)) { n++; continue; }
+      if (PUNCT_MAP[ch]) { n++; continue; }
+    }
+    return n;
+  }
+
+  function buildCells(text) {
+    var clean = normalizeText(text);
 
     var chars = Array.from(clean);
     var pyAll = [];
@@ -209,6 +278,9 @@
 
   global.DaziEngine = {
     buildCells: buildCells,
+    splitChunks: splitChunks,
+    countNeedText: countNeedText,
+    normalizeText: normalizeText,
     Matcher: Matcher,
     stripTone: stripTone,
     PUNCT_MAP: PUNCT_MAP,
